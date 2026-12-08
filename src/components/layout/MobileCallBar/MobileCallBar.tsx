@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'motion/react';
 import { buttonVariants, Icon } from '~/components/ui';
 import { BOOK_LABEL, MENU_SPRING, ROUTES } from '~/constants';
@@ -13,11 +14,13 @@ const SHOW_AFTER = 0.6;
 /*
  * Phones only: once the first screen has scrolled away, a bar slides up with the two calls to
  * action, so calling or booking is always one tap away. The header's own button is hidden on
- * the narrowest phones.
+ * the narrowest phones. Not on the contact page: booking would link to itself, and the bar would
+ * sit over the form while it's being filled in (the page offers its own call link instead).
  */
 export const MobileCallBar = () => {
   const { scrollY } = useScroll();
   const [visible, setVisible] = useState(false);
+  const onContactPage = usePathname() === ROUTES.contact;
 
   useMotionValueEvent(scrollY, 'change', current => {
     setVisible(current > window.innerHeight * SHOW_AFTER);
@@ -25,7 +28,7 @@ export const MobileCallBar = () => {
 
   return (
     <AnimatePresence>
-      {visible && (
+      {visible && !onContactPage && (
         <motion.div
           key="call-bar"
           initial={{ y: '110%' }}

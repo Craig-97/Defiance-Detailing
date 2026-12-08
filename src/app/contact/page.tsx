@@ -1,4 +1,4 @@
-import { ContactDetails, ContactForm } from '~/components/contact';
+import { ContactDetails, ContactForm, QuickContact } from '~/components/contact';
 import { PageHeader } from '~/components/layout';
 import { JsonLd, Reveal } from '~/components/ui';
 import { BOOK_LABEL, ROUTES } from '~/constants';
@@ -34,7 +34,8 @@ const ContactPage = () => {
         intro="Tell us about the car and when suits you. We'll reply within one working day with a fixed price and a slot, or call if you'd rather talk it through."
       />
       <section aria-label="Enquiry" className="page-container pb-24 md:pb-32">
-        <div className="grid gap-12 lg:grid-cols-[1.4fr_0.6fr] lg:gap-16">
+        <QuickContact />
+        <div className="mt-6 grid gap-12 lg:mt-0 lg:grid-cols-[1.4fr_0.6fr] lg:gap-16">
           <Reveal className="panel p-6 sm:p-8 md:p-10">
             <ContactForm services={services} />
           </Reveal>
