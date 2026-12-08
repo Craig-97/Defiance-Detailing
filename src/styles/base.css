@@ -2,7 +2,15 @@
 @layer base {
   :root {
     color-scheme: dark;
-    scroll-padding-top: 5rem;
+  }
+
+  /*
+   * Anchor targets (/#results, /#faq) stop clear of the fixed header. This sits on the targets,
+   * not as scroll-padding on the page: Next.js reads the page's scroll padding when it navigates,
+   * sees a new page's top edge as hidden under it, and scrolls the page down.
+   */
+  [id] {
+    scroll-margin-top: 5rem;
   }
 
   html {

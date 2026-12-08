@@ -36,7 +36,11 @@ export const viewport: Viewport = {
 };
 
 const RootLayout = ({ children }: LayoutProps<'/'>) => (
-  <html lang="en-GB" className={`${inter.variable} ${saira.variable}`}>
+  // data-scroll-behavior: page changes jump to the top; only in-page anchor links scroll smoothly
+  <html
+    lang="en-GB"
+    data-scroll-behavior="smooth"
+    className={`${inter.variable} ${saira.variable}`}>
     <body className="flex min-h-svh flex-col">
       <JsonLd data={[localBusinessJsonLd(), websiteJsonLd()]} />
       <MotionProvider>
