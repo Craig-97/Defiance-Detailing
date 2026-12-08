@@ -1,0 +1,9 @@
+/*
+ * The global stylesheet: Tailwind plus the site's partials. Which file a global style goes in is
+ * listed under "Styles" in CLAUDE.md.
+ */
+@import 'tailwindcss';
+@import './tokens.css';
+@import './base.css';
+@import './utilities.css';
+@import './motion.css';
