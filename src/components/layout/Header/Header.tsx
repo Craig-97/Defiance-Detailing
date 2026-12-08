@@ -46,7 +46,11 @@ export const Header = () => {
 
   return (
     <>
+      {/* layoutScroll: Motion then sees the header is fixed and leaves the page's scroll out of
+          the nav underline's measurements. Otherwise the jump to the top on a page change reads
+          as the underline moving, and it springs up from where the page used to be. */}
       <motion.header
+        layoutScroll
         initial={false}
         animate={{ y: hidden ? '-110%' : '0%' }}
         transition={HEADER_SPRING}
