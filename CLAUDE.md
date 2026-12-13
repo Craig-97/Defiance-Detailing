@@ -6,7 +6,8 @@ Marketing site for Defiance Detailing, a car detailing business in West Lothian,
 16 (App Router, React Compiler), Tailwind 4, Motion, Vitest. Fully static, deployed on Vercel. It
 is also a showcase of React and Motion work, so motion quality matters as much as SEO.
 
-Conventions match F1 Race Replay (`F:/f1-race-replay`) and Money Manager wherever Next.js allows.
+Conventions match F1 Race Replay (`../f1-race-replay`) and Money Manager
+(`../Money-Manager-App/Money-Manager`) wherever Next.js allows.
 
 ## Function and hook arguments
 
@@ -38,6 +39,8 @@ Conventions match F1 Race Replay (`F:/f1-race-replay`) and Money Manager whereve
   component.
 - Logic lives in custom hooks (`src/hooks/useName/`) and pure helpers (`src/lib/<area>/`), not in
   component bodies. Only `export` what another file uses.
+- Shared constants live in `src/constants`.
+- The React Compiler is on: no `useMemo`, `useCallback` or `memo` for their own sake.
 - Imports are relative inside a top-level `src` folder and use `~/` between them. Outside a
   component group, import from its barrel in one line; inside it, import siblings directly.
 - Same feature, same name: one label for one action everywhere it appears ("Book a detail").
@@ -69,17 +72,16 @@ Conventions match F1 Race Replay (`F:/f1-race-replay`) and Money Manager whereve
 ## Server and client
 
 - Components are Server Components by default. `'use client'` goes on the smallest leaf that needs
-  state, effects, browser APIs or Motion, never on a page or layout.
+  state, effects, browser APIs or Motion (ESLint rejects it in a page or layout).
 - The hero's headline and every page's main text render on the server, so the LCP never waits for
   JavaScript. Animations enhance text that is already there.
 - No `Date.now()`, `Math.random()` or `new Date()` during render.
 - Validate anything from outside (the contact form) with Zod on the server.
-- Before using a Next.js API, read its page in `node_modules/next/dist/docs/` (see AGENTS.md).
 
 ## Motion
 
 - Import from `motion/react` in client components (`motion/react-client` for `motion.*`
-  elements in a server component). Never install `framer-motion` alongside it.
+  elements in a server component). ESLint rejects `framer-motion` and bare `motion` imports.
 - Animate `transform`, `opacity`, `clip-path` and `filter` only; layout changes go through
   `layout` / `layoutId`.
 - Exception: Motion's `pathLength` may draw SVG outlines (the emblem, the process line).
@@ -93,15 +95,9 @@ Conventions match F1 Race Replay (`F:/f1-race-replay`) and Money Manager whereve
 
 ## Styles
 
-- `src/styles/index.css` is the entry point only: `@import 'tailwindcss'` and the partials below,
-  in that order. Prettier's class sorting reads it (`tailwindStylesheet`).
-- `tokens.css`: the `@theme` design tokens (colours, fonts, radii).
-- `base.css`: `@layer base` element defaults (page colours, focus ring, reduced motion).
-- `utilities.css`: shared `@utility` classes (`page-container`, `eyebrow`, `focus-ring`, ...).
-- `motion.css`: easing tokens, keyframes and CSS animation utilities (anything that plays on
-  load, so it doesn't wait for hydration).
 - One-off styling stays as Tailwind classes in the component. Variants shared between components
   are typed helpers beside them (`buttonVariants`), not new global CSS.
+- Global CSS lives in the `src/styles` partials; the `client-side` skill says which holds what.
 - Brand: black and graphite base, electric purple (`--color-brand` `#A000F5`) for graphics and
   large type, `--color-brand-soft` for small purple text (contrast), white and silver for
   contrast. Display type is Saira (wide, italic), body is Inter.
