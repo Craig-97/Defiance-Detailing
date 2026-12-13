@@ -15,10 +15,11 @@ and the user will all work from. No app code yet.
 4. For anything that touches search, plan the page's title, description, headings, internal
    links and structured data, and which phrase it targets (service + place, e.g. "car valeting
    Livingston"), without cannibalising another page.
-5. For each route, plan its rendering from the bundled docs (`node_modules/next/dist/docs/`):
-   confirm it stays static, which params `generateStaticParams` lists, and what runs on the
-   client. Mark each stage **server** or **app**, so you know which skill to load when you build
-   it. Server stages come first.
+5. For each route, plan its rendering from the bundled docs (`node_modules/next/dist/docs/`),
+   starting with `app/guides/optimizing-the-static-shell.md` (and `app/guides/prefetching.md`
+   when navigation changes): confirm it stays static, which params `generateStaticParams` lists,
+   and what runs on the client. Mark each stage **server** or **app**, so you know which skill
+   to load when you build it. Server stages come first.
 
 ## Write the spec
 

@@ -3,8 +3,9 @@
 # Defiance Detailing
 
 Marketing site for Defiance Detailing, a car detailing business in West Lothian, Scotland. Next.js
-16 (App Router, React Compiler), Tailwind 4, Motion, Vitest. Fully static, deployed on Vercel. It
-is also a showcase of React and Motion work, so motion quality matters as much as SEO.
+16 (App Router, Cache Components, React Compiler), Tailwind 4, Motion, Vitest. Fully static,
+deployed on Vercel. It is also a showcase of React and Motion work, so motion quality matters as
+much as SEO.
 
 Conventions match F1 Race Replay (`../f1-race-replay`) and Money Manager
 (`../Money-Manager-App/Money-Manager`) wherever Next.js allows.
@@ -75,7 +76,12 @@ Conventions match F1 Race Replay (`../f1-race-replay`) and Money Manager
   state, effects, browser APIs or Motion (ESLint rejects it in a page or layout).
 - The hero's headline and every page's main text render on the server, so the LCP never waits for
   JavaScript. Animations enhance text that is already there.
-- No `Date.now()`, `Math.random()` or `new Date()` during render.
+- Cache Components is on, and nothing reads request data, so every page prerenders into the static
+  shell. Await `params` inside a `<Suspense>` boundary with a skeleton that matches the final
+  layout (as the service and area pages do). Anything that would need `'use cache'` gets a
+  `cacheLife`; content changes only on deploy, so cache it for long.
+- No `Date.now()`, `Math.random()` or `new Date()` during render without `connection()` or
+  `'use cache'`; the dev overlay flags it.
 - Validate anything from outside (the contact form) with Zod on the server.
 
 ## Motion
