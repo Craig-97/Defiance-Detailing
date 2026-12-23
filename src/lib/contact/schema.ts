@@ -9,7 +9,11 @@ const bookableChoices = () => [...getActiveServices().map(service => service.nam
 /* The booking enquiry form. Validated on the server; the browser's own checks are a courtesy. */
 export const enquirySchema = z.object({
   name: z.string().trim().min(2, 'Tell us your name').max(80, 'Keep your name under 80 characters'),
-  email: z.email('Enter a valid email address').trim().max(120),
+  email: z
+    .string()
+    .trim()
+    .max(120, 'That email address looks too long')
+    .pipe(z.email('Enter a valid email address')),
   phone: z
     .string()
     .trim()
@@ -36,8 +40,8 @@ export const enquirySchema = z.object({
   location: z.enum(ENQUIRY_LOCATIONS, 'Choose where from the list').optional().or(z.literal('')),
   source: z.enum(ENQUIRY_SOURCES, 'Choose an option from the list').optional().or(z.literal('')),
   message: z.string().trim().max(2000, 'Keep your message under 2000 characters').optional(),
-  // Honeypot: hidden from people, filled in by bots
-  company: z.string().max(0).optional()
+  // Honeypot: hidden from people, filled in by bots. Accepted here so the action can drop it quietly
+  website: z.string().optional()
 });
 
 export type Enquiry = z.infer<typeof enquirySchema>;

@@ -1,5 +1,6 @@
+import { ROUTES } from '~/constants/routes';
 import { AREA_PAGES, AreaPage, SITE, TOWN_POSITIONS } from '~/content';
-import { milesFrom } from './area';
+import { getTownPoints, milesFrom } from './area';
 
 const DIRECTIONS = [
   'east',
@@ -52,3 +53,13 @@ export const getTownsWithoutPages = () => {
   const withPages = new Set<string>(AREA_PAGES.map(page => page.town));
   return SITE.towns.filter(town => !withPages.has(town));
 };
+
+/* What the service area map shows: our base, the towns around it, and links to the towns' pages */
+export const getServiceAreaMap = () => ({
+  centreName: SITE.area.locality,
+  towns: getTownPoints({
+    centre: { name: SITE.area.locality, ...SITE.area.geo },
+    towns: TOWN_POSITIONS
+  }),
+  links: Object.fromEntries(getAreaPages().map(area => [area.town, ROUTES.area(area.slug)]))
+});

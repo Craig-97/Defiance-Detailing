@@ -59,7 +59,6 @@ const OpengraphImage = () =>
           {`Mobile car detailing. ${SITE.tagline}.`}
         </div>
       </div>
-      {/* eslint-disable-next-line @next/next/no-img-element -- ImageResponse renders plain img */}
       <img
         src={`data:image/png;base64,${emblem.toString('base64')}`}
         width={440}

@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState, useId, useSyncExternalStore } from 'react';
+import { useActionState, useEffect, useId, useRef, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'motion/react';
 import { buttonVariants, Icon } from '~/components/ui';
@@ -27,8 +27,12 @@ const readRequested = () => new URLSearchParams(window.location.search).get('ser
  * The booking enquiry. Posts to a Server Action that validates with Zod; until JavaScript loads
  * it still submits as a plain form. Errors sit under their fields and are tied to them for screen
  * readers; a failed send keeps everything typed. On success the form gives way to a thank-you.
+ *
+ * React resets the form after each submit, and a select only goes back to the choice it mounted
+ * with, so each select is keyed by its last submitted value to remount with that instead.
+ *
+ * `services` are the bookable ones only: coming-soon services can't be booked.
  */
-/* `services` are the bookable ones only: coming-soon services can't be booked */
 export const ContactForm = ({ services }: { services: ServiceOption[] }) => {
   const id = useId();
   const [state, formAction, pending] = useActionState(submitEnquiry, INITIAL_ENQUIRY_STATE);
@@ -40,11 +44,21 @@ export const ContactForm = ({ services }: { services: ServiceOption[] }) => {
   const fieldId = (field: EnquiryField) => `${id}-${field}`;
   const errorOf = (field: EnquiryField) => state.fieldErrors?.[field];
   const valueOf = (field: EnquiryField) => state.values?.[field] ?? '';
-  // Wires an input to its label's error message
-  const describe = (field: EnquiryField) =>
-    errorOf(field)
-      ? { 'aria-invalid': true, 'aria-describedby': `${fieldId(field)}-error` }
-      : { 'aria-invalid': false };
+  // What every control shares: its name, what was typed last time, and a link to its error message
+  const control = (field: EnquiryField) => ({
+    id: fieldId(field),
+    name: field,
+    defaultValue: valueOf(field),
+    'aria-invalid': !!errorOf(field),
+    'aria-describedby': errorOf(field) && `${fieldId(field)}-error`
+  });
+
+  // After a failed check, take the visitor to the first field that needs fixing
+  const formRef = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (!state.fieldErrors) return;
+    formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+  }, [state]);
 
   return (
     <AnimatePresence mode="wait" initial={false}>
@@ -72,6 +86,7 @@ export const ContactForm = ({ services }: { services: ServiceOption[] }) => {
       ) : (
         <motion.form
           key="form"
+          ref={formRef}
           action={formAction}
           noValidate
           exit={{ opacity: 0, transition: FADE }}
@@ -79,48 +94,22 @@ export const ContactForm = ({ services }: { services: ServiceOption[] }) => {
           <h2 className="sr-only">Enquiry form</h2>
 
           <FormField id={fieldId('name')} label="Name" error={errorOf('name')}>
-            <input
-              id={fieldId('name')}
-              name="name"
-              autoComplete="name"
-              required
-              defaultValue={valueOf('name')}
-              className={INPUT_CLASS}
-              {...describe('name')}
-            />
+            <input {...control('name')} autoComplete="name" required className={INPUT_CLASS} />
           </FormField>
           <FormField id={fieldId('email')} label="Email" error={errorOf('email')}>
             <input
-              id={fieldId('email')}
-              name="email"
+              {...control('email')}
               type="email"
               autoComplete="email"
               required
-              defaultValue={valueOf('email')}
               className={INPUT_CLASS}
-              {...describe('email')}
             />
           </FormField>
           <FormField id={fieldId('phone')} label="Phone" optional error={errorOf('phone')}>
-            <input
-              id={fieldId('phone')}
-              name="phone"
-              type="tel"
-              autoComplete="tel"
-              defaultValue={valueOf('phone')}
-              className={INPUT_CLASS}
-              {...describe('phone')}
-            />
+            <input {...control('phone')} type="tel" autoComplete="tel" className={INPUT_CLASS} />
           </FormField>
           <FormField id={fieldId('postcode')} label="Postcode" optional error={errorOf('postcode')}>
-            <input
-              id={fieldId('postcode')}
-              name="postcode"
-              autoComplete="postal-code"
-              defaultValue={valueOf('postcode')}
-              className={INPUT_CLASS}
-              {...describe('postcode')}
-            />
+            <input {...control('postcode')} autoComplete="postal-code" className={INPUT_CLASS} />
           </FormField>
           <FormField
             id={fieldId('address')}
@@ -129,36 +118,28 @@ export const ContactForm = ({ services }: { services: ServiceOption[] }) => {
             error={errorOf('address')}
             className="sm:col-span-2">
             <input
-              id={fieldId('address')}
-              name="address"
+              {...control('address')}
               autoComplete="street-address"
               placeholder="Where the car will be"
-              defaultValue={valueOf('address')}
               className={INPUT_CLASS}
-              {...describe('address')}
             />
           </FormField>
           <FormField id={fieldId('vehicle')} label="Make and model" error={errorOf('vehicle')}>
             <input
-              id={fieldId('vehicle')}
-              name="vehicle"
+              {...control('vehicle')}
               placeholder="e.g. Ford Focus"
               required
-              defaultValue={valueOf('vehicle')}
               className={INPUT_CLASS}
-              {...describe('vehicle')}
             />
           </FormField>
           <FormField id={fieldId('service')} label="Service" error={errorOf('service')}>
             <select
-              // Remounts once the requested service is known, so it's preselected
-              key={requestedName}
-              id={fieldId('service')}
-              name="service"
+              // Also remounts once the requested service is known, so it's preselected
+              key={`${requestedName}-${valueOf('service')}`}
+              {...control('service')}
               required
               defaultValue={valueOf('service') || requestedName || ''}
-              className={SELECT_CLASS}
-              {...describe('service')}>
+              className={SELECT_CLASS}>
               <option value="" disabled>
                 Choose a service
               </option>
@@ -175,12 +156,7 @@ export const ContactForm = ({ services }: { services: ServiceOption[] }) => {
             label="Where should we clean it?"
             optional
             error={errorOf('location')}>
-            <select
-              id={fieldId('location')}
-              name="location"
-              defaultValue={valueOf('location')}
-              className={SELECT_CLASS}
-              {...describe('location')}>
+            <select key={valueOf('location')} {...control('location')} className={SELECT_CLASS}>
               <option value="">Choose a place</option>
               {ENQUIRY_LOCATIONS.map(location => (
                 <option key={location}>{location}</option>
@@ -192,12 +168,7 @@ export const ContactForm = ({ services }: { services: ServiceOption[] }) => {
             label="How did you find us?"
             optional
             error={errorOf('source')}>
-            <select
-              id={fieldId('source')}
-              name="source"
-              defaultValue={valueOf('source')}
-              className={SELECT_CLASS}
-              {...describe('source')}>
+            <select key={valueOf('source')} {...control('source')} className={SELECT_CLASS}>
               <option value="">Choose an option</option>
               {ENQUIRY_SOURCES.map(source => (
                 <option key={source}>{source}</option>
@@ -211,20 +182,17 @@ export const ContactForm = ({ services }: { services: ServiceOption[] }) => {
             error={errorOf('message')}
             className="sm:col-span-2">
             <textarea
-              id={fieldId('message')}
-              name="message"
+              {...control('message')}
               rows={5}
               placeholder="Days that suit you, the car's condition, pet hair, where it's parked..."
-              defaultValue={valueOf('message')}
               className={`${INPUT_CLASS} resize-y`}
-              {...describe('message')}
             />
           </FormField>
 
           {/* Spam trap: hidden from people, filled in by bots */}
           <div aria-hidden className="absolute -left-[9999px] size-px overflow-hidden">
-            <label htmlFor={fieldId('company')}>Company</label>
-            <input id={fieldId('company')} name="company" tabIndex={-1} autoComplete="off" />
+            <label htmlFor={fieldId('website')}>Website</label>
+            <input id={fieldId('website')} name="website" tabIndex={-1} autoComplete="off" />
           </div>
 
           <div className="flex flex-col gap-4 sm:col-span-2 sm:flex-row sm:items-center">

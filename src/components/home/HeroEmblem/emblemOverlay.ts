@@ -1,3 +1,5 @@
+import { EMBLEM_DRAW_EASE } from '~/constants/motion';
+
 /* The emblem image's own pixel frame (1904×1573), for overlays drawn to line up with it */
 export const EMBLEM_IMAGE_VIEWBOX = '0 0 1904 1573';
 
@@ -16,3 +18,21 @@ export const GLINT_FLARE = { viewBox: '-270 -270 540 540', widthPercent: 56.7, b
 
 /* The emblem leaning towards the pointer */
 export const TILT_SPRING = { bounce: 0.15, visualDuration: 0.6 };
+
+/* The sheen crossing the D: once on arrival, then every 7s */
+export const SHEEN_LOOP = {
+  duration: 1.5,
+  ease: EMBLEM_DRAW_EASE,
+  delay: 1.1,
+  repeat: Infinity,
+  repeatDelay: 5.5
+} as const;
+
+/* The glint's twinkle, after it has flared */
+export const TWINKLE_LOOP = {
+  duration: 1.6,
+  ease: 'easeInOut',
+  delay: 3,
+  repeat: Infinity,
+  repeatDelay: 3.4
+} as const;

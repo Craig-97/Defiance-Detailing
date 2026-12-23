@@ -1,10 +1,7 @@
 import { Reveal, SectionHeading } from '~/components/ui';
 import { Service } from '~/content';
 import { getVisibleServices } from '~/lib/services';
-import { ServiceCard } from '../ServiceCard';
-
-const CARD_SIZES =
-  '(min-width: 1280px) 400px, (min-width: 1024px) 31vw, (min-width: 640px) 48vw, 100vw';
+import { CARD_SIZES, ServiceCard } from '../ServiceCard';
 
 /* Up to three other services, the bookable ones first, to carry on browsing */
 export const RelatedServices = ({ current }: { current: Service }) => {

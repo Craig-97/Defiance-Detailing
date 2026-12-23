@@ -2,33 +2,12 @@
 
 import { RefObject, useEffect } from 'react';
 import { useReducedMotion } from 'motion/react';
-import { createField, Field, settleField, step } from '~/lib/droplets';
-import { createDropSprite, SPRITE_RADIUS } from './dropSprite';
+import { createField, settleField, step } from '~/lib/droplets';
+import { createFieldPainter } from './drawField';
+import { createDropSprite } from './dropSprite';
 
 /* Frames longer than this (a background tab coming back) step as this, so nothing jumps */
 const MAX_STEP = 1 / 20;
-
-const draw = ({
-  ctx,
-  field,
-  sprite
-}: {
-  ctx: CanvasRenderingContext2D;
-  field: Field;
-  sprite: HTMLCanvasElement;
-}) => {
-  ctx.clearRect(0, 0, field.width, field.height);
-
-  const half = sprite.width / 2;
-  for (const drop of field.drops) {
-    if (drop.r <= 0.3) continue;
-    const scale = drop.r / SPRITE_RADIUS;
-    // Runners stretch a little in the direction they slide
-    const stretch = drop.speed > 0 ? 1.18 : 1;
-    const w = half * 2 * scale;
-    ctx.drawImage(sprite, drop.x - half * scale, drop.y - half * scale * stretch, w, w * stretch);
-  }
-};
 
 /*
  * Runs the hero's water on a canvas filling `containerRef`. The loop only runs while the hero
@@ -51,6 +30,7 @@ export const useDropletCanvas = ({
 
     const sprite = createDropSprite();
     let field = createField({ width: 1, height: 1 });
+    let paint = createFieldPainter({ ctx, sprite, dpr: 1 });
     let frame = 0;
     let last = 0;
     let onScreen = true;
@@ -62,14 +42,15 @@ export const useDropletCanvas = ({
       canvas.height = Math.round(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       field = createField({ width, height });
-      if (reducedMotion) draw({ ctx, field: settleField(field), sprite });
+      paint = createFieldPainter({ ctx, sprite, dpr });
+      if (reducedMotion) paint(settleField(field));
     };
 
     const tick = (now: number) => {
       const dt = last ? Math.min((now - last) / 1000, MAX_STEP) : 0;
       last = now;
       step(field, dt);
-      draw({ ctx, field, sprite });
+      paint(field);
       frame = requestAnimationFrame(tick);
     };
 
@@ -94,6 +75,8 @@ export const useDropletCanvas = ({
     });
     visibilityObserver.observe(container);
     document.addEventListener('visibilitychange', onVisibility);
+    // A browser short of memory can wipe the canvas: set it up again when it comes back
+    canvas.addEventListener('contextrestored', resize);
     resize();
     start();
 
@@ -102,6 +85,7 @@ export const useDropletCanvas = ({
       resizeObserver.disconnect();
       visibilityObserver.disconnect();
       document.removeEventListener('visibilitychange', onVisibility);
+      canvas.removeEventListener('contextrestored', resize);
     };
   }, [canvasRef, containerRef, reducedMotion]);
 };

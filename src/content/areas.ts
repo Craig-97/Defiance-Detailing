@@ -33,7 +33,6 @@ export const TRAVEL = {
   /* Short, for badges and lists */
   freeLabel: `No travel charge in ${SITE.area.region}`,
   policy: `Free across ${SITE.area.region}. Outside it, we add a travel charge based on distance, confirmed with your price before you book.`,
-  dropOff: 'Dropping the car off in Livingston avoids any travel charge.',
   plan: `Maintenance Plan visits outside ${SITE.area.region} include the travel charge in the agreed price per visit.`
 } as const;
 
@@ -167,18 +166,22 @@ export const AREA_PAGES: AreaPage[] = [
 /* The travel rules in detail, for the areas page */
 export const TRAVEL_POINTS = [
   {
+    icon: 'pin',
     title: 'Just outside West Lothian',
     text: `${NEARBY_OUTSIDE.slice(0, -1).join(', ')} and ${NEARBY_OUTSIDE.at(-1)}: a charge based on distance, agreed before you book.`
   },
   {
+    icon: 'car',
     title: 'Dropping the car off',
     text: 'Bring it to our drop-off spot in Livingston and there is no travel charge at all.'
   },
   {
+    icon: 'calendar',
     title: 'On the Maintenance Plan',
     text: 'Outside West Lothian, the travel charge is built into your agreed price per visit.'
   },
   {
+    icon: 'sparkle',
     title: 'Further afield',
     text: 'Dunfermline, Falkirk or central Edinburgh: longer jobs, like a Full Valet, by arrangement.'
   }

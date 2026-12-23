@@ -9,7 +9,7 @@ import { Icon } from '../Icon';
 
 /*
  * Questions that open one at a time. Every answer is in the server HTML (closed ones are
- * `hidden`), so search engines and find-in-page see them. Opening one fades its answer in and
+ * `hidden`), so search engines read them. Opening one fades its answer in and
  * the questions below glide to their new places (layout animation, transforms only).
  */
 export const FaqList = ({ faqs }: { faqs: Faq[] }) => {

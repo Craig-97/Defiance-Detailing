@@ -28,25 +28,35 @@ export const formatEnquiry = (enquiry: Enquiry) =>
     .map(([label, value]) => `<p><strong>${label}:</strong> ${escapeHtml(String(value))}</p>`)
     .join('');
 
+/* A stuck request gives up after this long, so the visitor gets an answer */
+const TIMEOUT_MS = 10_000;
+
+/* Line breaks have no place in an email subject */
+const singleLine = (value: string) => value.replace(/\s+/g, ' ');
+
 export const sendEnquiry = async (enquiry: Enquiry) => {
   const apiKey = process.env.RESEND_API_KEY;
   const to = process.env.CONTACT_TO_EMAIL;
-  if (!apiKey || !to) return { ok: false as const, reason: 'not-configured' };
+  if (!apiKey || !to) return { ok: false as const, reason: 'not-configured' as const };
 
   try {
     const response = await fetch('https://api.resend.com/emails', {
       method: 'POST',
+      signal: AbortSignal.timeout(TIMEOUT_MS),
       headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
         from: process.env.CONTACT_FROM_EMAIL ?? `${SITE.name} <onboarding@resend.dev>`,
         to: [to],
         reply_to: enquiry.email,
-        subject: `New enquiry: ${enquiry.service} for a ${enquiry.vehicle}`,
+        subject: singleLine(`New enquiry: ${enquiry.service} for a ${enquiry.vehicle}`),
         html: formatEnquiry(enquiry)
       })
     });
-    return response.ok ? { ok: true as const } : { ok: false as const, reason: 'send-failed' };
-  } catch {
-    return { ok: false as const, reason: 'send-failed' };
+    if (response.ok) return { ok: true as const };
+    // Logged without the enquiry itself: it's personal information
+    console.error(`Enquiry email refused by Resend: ${response.status}`);
+  } catch (error) {
+    console.error('Enquiry email failed to send', error);
   }
+  return { ok: false as const, reason: 'send-failed' as const };
 };

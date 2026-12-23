@@ -1,6 +1,7 @@
 import { ROUTES } from '~/constants/routes';
 import { AreaPage, Faq, Service, SITE } from '~/content';
 import { getActiveServices } from '../services';
+import { absoluteUrl } from './url';
 
 /*
  * Structured data (schema.org JSON-LD). Each helper describes only what its page shows: Google
@@ -10,8 +11,6 @@ import { getActiveServices } from '../services';
 export type JsonLdObject = Record<string, unknown>;
 
 const BUSINESS_ID = `${SITE.url}/#business`;
-
-const absolute = (path: string) => `${SITE.url}${path === '/' ? '' : path}`;
 
 const DAY_URL = (day: string) => `https://schema.org/${day}`;
 
@@ -37,7 +36,7 @@ const offer = (service: Service) =>
           priceCurrency: 'GBP',
           minPrice: service.priceFrom
         },
-        url: absolute(ROUTES.service(service.slug))
+        url: absoluteUrl(ROUTES.service(service.slug))
       };
 
 /* The business itself: on every page, through the root layout */
@@ -53,8 +52,8 @@ export const localBusinessJsonLd = (): JsonLdObject => {
     url: SITE.url,
     telephone: SITE.phone,
     email: SITE.email,
-    image: absolute('/opengraph-image'),
-    logo: absolute('/logo.png'),
+    image: absoluteUrl('/opengraph-image'),
+    logo: absoluteUrl('/logo.png'),
     priceRange: SITE.priceRange,
     address: {
       '@type': 'PostalAddress',
@@ -104,7 +103,7 @@ export const serviceJsonLd = (service: Service): JsonLdObject => {
     name: service.name,
     serviceType: service.name,
     description: service.metaDescription,
-    url: absolute(ROUTES.service(service.slug)),
+    url: absoluteUrl(ROUTES.service(service.slug)),
     provider: { '@id': BUSINESS_ID },
     areaServed: areaServed(),
     ...(serviceOffer ? { offers: serviceOffer } : {})
@@ -118,7 +117,7 @@ export const areaServiceJsonLd = (page: AreaPage): JsonLdObject => ({
   name: `Mobile car valeting and detailing in ${page.town}`,
   serviceType: 'Car valeting and detailing',
   description: page.metaDescription,
-  url: absolute(ROUTES.area(page.slug)),
+  url: absoluteUrl(ROUTES.area(page.slug)),
   provider: { '@id': BUSINESS_ID },
   areaServed: {
     '@type': 'City',
@@ -149,7 +148,7 @@ export const breadcrumbJsonLd = (crumbs: Crumb[]): JsonLdObject => ({
     '@type': 'ListItem',
     position: index + 1,
     name: crumb.name,
-    item: absolute(crumb.path)
+    item: absoluteUrl(crumb.path)
   }))
 });
 

@@ -3,8 +3,8 @@ import { BookingCta } from '~/components/home';
 import { PageHeader } from '~/components/layout';
 import { JsonLd, Reveal, SectionHeading } from '~/components/ui';
 import { ROUTES } from '~/constants';
-import { SITE, TOWN_POSITIONS } from '~/content';
-import { getAreaPages, getTownPoints } from '~/lib/area';
+import { SITE } from '~/content';
+import { getAreaPages, getServiceAreaMap } from '~/lib/area';
 import { breadcrumbJsonLd, buildMetadata } from '~/lib/seo';
 
 const CRUMBS = [
@@ -20,11 +20,6 @@ export const metadata = buildMetadata({
 
 const AreasPage = () => {
   const areas = getAreaPages();
-  const links = Object.fromEntries(areas.map(area => [area.town, ROUTES.area(area.slug)]));
-  const towns = getTownPoints({
-    centre: { name: SITE.area.locality, ...SITE.area.geo },
-    towns: TOWN_POSITIONS
-  });
 
   return (
     <>
@@ -58,9 +53,7 @@ const AreasPage = () => {
       <section aria-labelledby="map-title" className="relative overflow-hidden py-20 md:py-28">
         <Reveal className="page-container">
           <AreaExplorer
-            centreName={SITE.area.locality}
-            towns={towns}
-            links={links}
+            {...getServiceAreaMap()}
             header={
               <SectionHeading
                 id="map-title"
