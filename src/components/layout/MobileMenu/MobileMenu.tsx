@@ -7,19 +7,19 @@ import { BOOK_LABEL, MENU_SPRING, NAV_LINKS, ROUTES } from '~/constants';
 import { SITE } from '~/content';
 import { useMenuLock } from '~/hooks/useMenuLock';
 import { cn } from '~/lib/cn';
-import { isCurrentSection } from '~/lib/nav';
 
 interface MobileMenuProps {
   open: boolean;
   onClose: () => void;
-  pathname: string;
+  /* The path of the section being viewed, such as /services */
+  section: string;
 }
 
 /*
  * The full-screen menu on phones. Slides down under the header, links rise in one after
  * another, and the page behind is out of reach while it's open.
  */
-export const MobileMenu = ({ open, onClose, pathname }: MobileMenuProps) => {
+export const MobileMenu = ({ open, onClose, section }: MobileMenuProps) => {
   useMenuLock({ open, onClose });
 
   return (
@@ -36,7 +36,7 @@ export const MobileMenu = ({ open, onClose, pathname }: MobileMenuProps) => {
           <nav aria-label="Mobile" className="page-container flex min-h-full flex-col pt-6 pb-10">
             <ul className="flex flex-col">
               {NAV_LINKS.map((link, index) => {
-                const current = isCurrentSection(link.href, { pathname });
+                const current = link.href === section;
                 return (
                   <motion.li
                     key={link.href}

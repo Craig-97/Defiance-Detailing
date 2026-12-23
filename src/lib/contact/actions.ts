@@ -8,17 +8,17 @@ import { sendEnquiry } from './send';
 import { EnquiryState } from './state';
 
 /*
- * The booking form's Server Action. Validates with Zod, drops bot submissions silently,
- * limits how many one visitor can send, and emails the enquiry. Without email configured the site is a demo: it shows the thank-you, marked
- * as a demo so nobody thinks it went anywhere. A real send that fails says so and points to the
- * phone number, rather than pretending the enquiry was sent.
+ * The booking form's Server Action. Validates with Zod, drops bot submissions silently, limits
+ * how many one visitor can send, and emails the enquiry. Without email configured the site is a
+ * demo: it shows the thank-you, marked as a demo so nobody thinks it went anywhere. A real send
+ * that fails says so and points to the phone number, rather than pretending the enquiry was sent.
  */
 const SUCCESS_MESSAGE = "Thanks, your enquiry is in. We'll be in touch within one working day.";
 
 /* Plenty for a person, little use to a script */
 const allowEnquiry = createRateLimiter({ limit: 5, windowMs: 10 * 60 * 1000 });
 
-/* The visitor's address, set by the host. Missing in local development, where nothing is limited. */
+/* The visitor's address, set by the host; without one, nothing is limited */
 const visitorAddress = async () =>
   (await headers()).get('x-forwarded-for')?.split(',')[0].trim() || undefined;
 
@@ -45,7 +45,7 @@ export const submitEnquiry = async (
   if (address && !allowEnquiry(address, Date.now())) {
     return {
       status: 'error',
-      message: `You've sent a few enquiries already. Please call us on ${SITE.phone} instead.`,
+      message: `That's a lot of tries in a short time. Please call us on ${SITE.phone} instead.`,
       values
     };
   }

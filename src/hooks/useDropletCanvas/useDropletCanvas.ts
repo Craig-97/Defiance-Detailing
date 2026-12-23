@@ -75,6 +75,8 @@ export const useDropletCanvas = ({
     });
     visibilityObserver.observe(container);
     document.addEventListener('visibilitychange', onVisibility);
+    // A browser short of memory can wipe the canvas: set it up again when it comes back
+    canvas.addEventListener('contextrestored', resize);
     resize();
     start();
 
@@ -83,6 +85,7 @@ export const useDropletCanvas = ({
       resizeObserver.disconnect();
       visibilityObserver.disconnect();
       document.removeEventListener('visibilitychange', onVisibility);
+      canvas.removeEventListener('contextrestored', resize);
     };
   }, [canvasRef, containerRef, reducedMotion]);
 };

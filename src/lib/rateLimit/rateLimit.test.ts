@@ -13,4 +13,13 @@ describe('createRateLimiter', () => {
     expect(allow('a', 999)).toBe(false);
     expect(allow('a', 1000)).toBe(true);
   });
+
+  it('forgets keys whose window has passed, and keeps the rest', () => {
+    const calls = new Map<string, number[]>();
+    const allow = createRateLimiter({ limit: 2, windowMs: 1000, calls });
+    allow('old', 0);
+    allow('recent', 500);
+    allow('new', 1000);
+    expect([...calls.keys()]).toEqual(['recent', 'new']);
+  });
 });

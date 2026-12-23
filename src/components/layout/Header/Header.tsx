@@ -2,13 +2,12 @@
 
 import { useRef, useState } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { useSelectedLayoutSegment } from 'next/navigation';
 import { motion, useMotionValueEvent, useScroll } from 'motion/react';
 import { buttonVariants, Icon, Logo } from '~/components/ui';
 import { BOOK_LABEL, HEADER_SPRING, INDICATOR_SPRING, NAV_LINKS, ROUTES } from '~/constants';
 import { SITE } from '~/content';
 import { cn } from '~/lib/cn';
-import { isCurrentSection } from '~/lib/nav';
 import { MobileMenu } from '../MobileMenu';
 
 /* Past this many pixels the header gets its frosted background */
@@ -24,7 +23,9 @@ const SHOW_AFTER_UP = 10;
  * so scrolling doesn't re-render it every frame.
  */
 export const Header = () => {
-  const pathname = usePathname();
+  // The section being viewed. Read from the route, not the URL: a 404 has no section, and its
+  // server HTML can't know which URL it's for, so a URL-based highlight wouldn't match on load.
+  const section = `/${useSelectedLayoutSegment() ?? ''}`;
   const { scrollY } = useScroll();
   const [solid, setSolid] = useState(false);
   const [hidden, setHidden] = useState(false);
@@ -73,7 +74,7 @@ export const Header = () => {
           <nav aria-label="Main" className="hidden md:block">
             <ul className="flex items-center gap-1">
               {NAV_LINKS.map(link => {
-                const current = isCurrentSection(link.href, { pathname });
+                const current = link.href === section;
                 return (
                   <li key={link.href}>
                     <Link
@@ -122,7 +123,7 @@ export const Header = () => {
           </div>
         </div>
       </motion.header>
-      <MobileMenu open={menuOpen} onClose={() => setMenuOpen(false)} pathname={pathname} />
+      <MobileMenu open={menuOpen} onClose={() => setMenuOpen(false)} section={section} />
     </>
   );
 };

@@ -1,7 +1,7 @@
 import { Drop, Field } from '~/lib/droplets';
 import { SPRITE_RADIUS } from './dropSprite';
 
-export interface Box {
+interface Box {
   x: number;
   y: number;
   width: number;
@@ -14,7 +14,7 @@ const MIN_RADIUS = 0.3;
 const FULL_REDRAW_SHARE = 0.25;
 
 /* Where a bead's sprite lands. Runners stretch a little in the direction they slide. */
-export const spriteBox = (drop: Drop, sprite: { width: number }): Box | undefined => {
+const spriteBox = (drop: Drop, sprite: { width: number }): Box | undefined => {
   if (drop.r <= MIN_RADIUS) return undefined;
   const size = (sprite.width * drop.r) / SPRITE_RADIUS;
   const height = size * (drop.speed > 0 ? 1.18 : 1);
