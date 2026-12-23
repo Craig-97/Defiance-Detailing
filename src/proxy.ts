@@ -14,8 +14,9 @@ const EXISTS: Record<string, (slug: string) => unknown> = {
 export const proxy = (request: NextRequest) => {
   const [, section, slug] = request.nextUrl.pathname.split('/');
   if (EXISTS[section]?.(slug)) return NextResponse.next();
-  // No route has this path, so it renders not-found
-  return NextResponse.rewrite(new URL('/404', request.url));
+  // No route has this path, so it renders not-found. Vercel keeps the rewrite's own status, which
+  // is 200 unless set here.
+  return NextResponse.rewrite(new URL('/404', request.url), { status: 404 });
 };
 
 export const config = { matcher: ['/services/:slug', '/areas/:slug'] };
