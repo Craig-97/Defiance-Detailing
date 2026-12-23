@@ -71,7 +71,8 @@ Motion work, and every page is prerendered as static HTML.
 **Contact form**
 
 - A Server Action validates every field with Zod. It works as a plain form before JavaScript
-  loads, and has a honeypot for bots.
+  loads, has a honeypot for bots, and limits how many enquiries one visitor can send. The limit is
+  counted per server instance, so add a Vercel firewall rule if spam becomes a real problem.
 - Coming-soon services can't be chosen. A service page's "Book" link preselects its service.
 - Enquiries are emailed through Resend once it's configured. Until then the form shows its
   thank-you, marked as a demo.
