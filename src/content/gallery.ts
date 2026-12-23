@@ -120,3 +120,9 @@ export const GALLERY: GalleryItem[] = [
 
 /* True until real job photos replace the placeholders above; shows a small note on the gallery */
 export const GALLERY_IS_PLACEHOLDER = true;
+export const GALLERY_PLACEHOLDER_NOTE =
+  'Example images showing how the comparison works. Photos of our own jobs are on the way.';
+
+/* How to work the compare sliders, above them on every page that has them */
+export const COMPARE_INTRO =
+  'Drag the handle, or focus it and use the arrow keys, to compare each car before and after.';

@@ -2,17 +2,13 @@ import Link from 'next/link';
 import { Emblem, Icon, IconName, Logo } from '~/components/ui';
 import { NAV_LINKS, ROUTES } from '~/constants';
 import { SITE } from '~/content';
+import { formatHours } from '~/lib/hours';
 import { getVisibleServices } from '~/lib/services';
 
 const SOCIAL_ICONS: Record<keyof typeof SITE.socials, IconName> = {
   instagram: 'instagram',
   facebook: 'facebook',
   tiktok: 'tiktok'
-};
-
-const formatHours = (slot: (typeof SITE.hours)[number]) => {
-  const days = slot.days.length > 1 ? `${slot.days[0]} to ${slot.days.at(-1)}` : slot.days[0];
-  return `${days}: ${slot.opens} to ${slot.closes}`;
 };
 
 /* Name, contact details and area (the same facts as the structured data), plus every page */

@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Icon, IconName } from '~/components/ui';
 import { ROUTES } from '~/constants';
 import { SITE, TRAVEL } from '~/content';
+import { formatHours } from '~/lib/hours';
 
 interface Detail {
   icon: IconName;
@@ -63,10 +64,7 @@ export const ContactDetails = () => (
         <p className="text-xs tracking-wider text-subtle uppercase">Hours</p>
         <ul className="mt-1 space-y-1">
           {SITE.hours.map(slot => (
-            <li key={slot.days.join()}>
-              {slot.days.length > 1 ? `${slot.days[0]} to ${slot.days.at(-1)}` : slot.days[0]}:{' '}
-              {slot.opens} to {slot.closes}
-            </li>
+            <li key={slot.days[0]}>{formatHours(slot)}</li>
           ))}
         </ul>
       </div>

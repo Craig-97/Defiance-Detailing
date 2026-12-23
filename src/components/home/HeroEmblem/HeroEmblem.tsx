@@ -1,12 +1,19 @@
 'use client';
 
-import { useEffect, useId } from 'react';
+import { useEffect, useId, useRef } from 'react';
 import Image from 'next/image';
-import { motion, useMotionValue, useSpring, useTransform } from 'motion/react';
+import { motion, useInView, useMotionValue, useSpring, useTransform } from 'motion/react';
 import { D_PATH, EMBLEM_IMAGE, EMBLEM_IMAGE_GLINT, GLINT_SPIKES, spikePath } from '~/components/ui';
-import { EMBLEM_DRAW_EASE } from '~/constants/motion';
+import { EMBLEM_DRAW_EASE, INSTANT } from '~/constants/motion';
 import { useMotionAllowed } from '~/hooks/useMotionAllowed';
-import { EMBLEM_IMAGE_VIEWBOX, GLINT_FLARE, TILT_SPRING, UNITS_TO_IMAGE } from './emblemOverlay';
+import {
+  EMBLEM_IMAGE_VIEWBOX,
+  GLINT_FLARE,
+  SHEEN_LOOP,
+  TILT_SPRING,
+  TWINKLE_LOOP,
+  UNITS_TO_IMAGE
+} from './emblemOverlay';
 
 /*
  * The full-resolution emblem, with its real water beads. The image is server HTML and a CSS
@@ -17,6 +24,9 @@ import { EMBLEM_IMAGE_VIEWBOX, GLINT_FLARE, TILT_SPRING, UNITS_TO_IMAGE } from '
 export const HeroEmblem = () => {
   const id = `hero${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   const motionAllowed = useMotionAllowed();
+  const ref = useRef<HTMLDivElement>(null);
+  // The looping light only runs while it can be seen
+  const inView = useInView(ref);
 
   const pointerX = useMotionValue(0);
   const pointerY = useMotionValue(0);
@@ -34,7 +44,7 @@ export const HeroEmblem = () => {
   }, [motionAllowed, pointerX, pointerY]);
 
   return (
-    <div className="relative [perspective:1200px]">
+    <div ref={ref} className="relative [perspective:1200px]">
       {/* Purple light pooling behind the emblem */}
       <div className="absolute inset-[14%] -z-10 glow-breathe rounded-full bg-brand/25 blur-[90px]" />
       <motion.div className="relative" style={{ rotateX, rotateY }}>
@@ -76,14 +86,8 @@ export const HeroEmblem = () => {
                   fill={`url(#${id}-sheen)`}
                   transform="skewX(-24)"
                   initial={{ x: 0 }}
-                  animate={{ x: [0, 2400] }}
-                  transition={{
-                    duration: 1.5,
-                    ease: EMBLEM_DRAW_EASE,
-                    delay: 1.1,
-                    repeat: Infinity,
-                    repeatDelay: 5.5
-                  }}
+                  animate={inView ? { x: [0, 2400] } : { x: 0 }}
+                  transition={inView ? SHEEN_LOOP : INSTANT}
                 />
               </g>
             </svg>
@@ -119,14 +123,12 @@ export const HeroEmblem = () => {
                   </linearGradient>
                 </defs>
                 <motion.g
-                  animate={{ scale: [1, 1.3, 1], rotate: [0, 12, 0], opacity: [0.8, 1, 0.8] }}
-                  transition={{
-                    duration: 1.6,
-                    ease: 'easeInOut',
-                    delay: 3,
-                    repeat: Infinity,
-                    repeatDelay: 3.4
-                  }}>
+                  animate={
+                    inView
+                      ? { scale: [1, 1.3, 1], rotate: [0, 12, 0], opacity: [0.8, 1, 0.8] }
+                      : { scale: 1, rotate: 0, opacity: 0.8 }
+                  }
+                  transition={inView ? TWINKLE_LOOP : INSTANT}>
                   <circle r={GLINT_FLARE.bloom} fill={`url(#${id}-bloom)`} />
                   {GLINT_SPIKES.map(spike => (
                     <path

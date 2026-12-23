@@ -43,6 +43,7 @@ export const CompareSlider = ({
     handleX,
     beforeLabelOpacity,
     afterLabelOpacity,
+    initialValue,
     initialValueText,
     containerProps,
     onKeyDown
@@ -101,7 +102,7 @@ export const CompareSlider = ({
           aria-orientation="horizontal"
           aria-valuemin={0}
           aria-valuemax={100}
-          aria-valuenow={50}
+          aria-valuenow={initialValue}
           aria-valuetext={initialValueText}
           onKeyDown={onKeyDown}
           className="pointer-events-auto absolute top-1/2 left-0 grid size-12 -translate-1/2 cursor-grab place-items-center rounded-full border border-white/70 bg-black/60 text-white shadow-[0_0_0_4px_rgb(160_0_245/0.35),0_8px_30px_rgb(0_0_0/0.5)] focus-ring backdrop-blur-md transition-transform duration-200 ease-snap group-active/compare:scale-90 active:cursor-grabbing">

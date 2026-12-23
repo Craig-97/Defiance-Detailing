@@ -2,7 +2,12 @@ import Link from 'next/link';
 import { ResultsShowcase } from '~/components/compare';
 import { buttonVariants, Icon, Reveal, SectionHeading } from '~/components/ui';
 import { ROUTES } from '~/constants';
-import { GALLERY, GALLERY_IS_PLACEHOLDER } from '~/content';
+import {
+  COMPARE_INTRO,
+  GALLERY,
+  GALLERY_IS_PLACEHOLDER,
+  GALLERY_PLACEHOLDER_NOTE
+} from '~/content';
 
 /* The before-and-after showcase: drag the handle to wipe the dirt away */
 export const ResultsSection = () => (
@@ -21,7 +26,7 @@ export const ResultsSection = () => (
                 See the <span className="text-brand">difference</span>
               </>
             }
-            intro="Drag the handle, or focus it and use the arrow keys, to compare each car before and after."
+            intro={COMPARE_INTRO}
           />
         </Reveal>
         <Reveal delay={0.1} className="shrink-0">
@@ -37,9 +42,7 @@ export const ResultsSection = () => (
       </Reveal>
 
       {GALLERY_IS_PLACEHOLDER && (
-        <p className="mt-6 text-xs text-subtle">
-          Example images showing how the comparison works. Photos of our own jobs are on the way.
-        </p>
+        <p className="mt-6 text-xs text-subtle">{GALLERY_PLACEHOLDER_NOTE}</p>
       )}
     </div>
   </section>

@@ -1,0 +1,20 @@
+import { NextRequest } from 'next/server';
+import { SERVICES } from './content';
+import { proxy } from './proxy';
+
+const rewriteOf = (path: string) =>
+  proxy(new NextRequest(`https://example.com${path}`)).headers.get('x-middleware-rewrite');
+
+describe('proxy', () => {
+  it('lets every visible service and town page through', () => {
+    for (const service of SERVICES.filter(({ status }) => status !== 'hidden')) {
+      expect(rewriteOf(`/services/${service.slug}`)).toBeNull();
+    }
+    expect(rewriteOf('/areas/livingston')).toBeNull();
+  });
+
+  it('sends unknown slugs to the 404 page', () => {
+    expect(rewriteOf('/services/nope')).toBe('https://example.com/404');
+    expect(rewriteOf('/areas/nope')).toBe('https://example.com/404');
+  });
+});

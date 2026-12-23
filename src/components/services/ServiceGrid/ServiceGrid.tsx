@@ -2,7 +2,7 @@ import { ReactNode } from 'react';
 import { Reveal } from '~/components/ui';
 import { getServiceGroups } from '~/lib/services';
 import { PlanFeature } from '../PlanFeature';
-import { ServiceCard } from '../ServiceCard';
+import { CARD_SIZES, ServiceCard } from '../ServiceCard';
 
 interface ServiceGridProps {
   /* The cards' heading level: h3 under a section heading, h2 straight under the page's h1 */
@@ -10,9 +10,6 @@ interface ServiceGridProps {
   /* A last full-width cell, such as a nudge to call */
   children?: ReactNode;
 }
-
-const CARD_SIZES =
-  '(min-width: 1280px) 400px, (min-width: 1024px) 31vw, (min-width: 640px) 48vw, 100vw';
 
 /*
  * Every visible single-visit service as a card (the bookable ones first, then those coming soon),

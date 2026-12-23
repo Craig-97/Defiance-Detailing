@@ -8,6 +8,7 @@ import { buttonVariants, Icon, Logo } from '~/components/ui';
 import { BOOK_LABEL, HEADER_SPRING, INDICATOR_SPRING, NAV_LINKS, ROUTES } from '~/constants';
 import { SITE } from '~/content';
 import { cn } from '~/lib/cn';
+import { isCurrentSection } from '~/lib/nav';
 import { MobileMenu } from '../MobileMenu';
 
 /* Past this many pixels the header gets its frosted background */
@@ -42,8 +43,6 @@ export const Header = () => {
     }
   });
 
-  const isCurrent = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
-
   return (
     <>
       {/* layoutScroll: Motion then sees the header is fixed and leaves the page's scroll out of
@@ -51,6 +50,8 @@ export const Header = () => {
           as the underline moving, and it springs up from where the page used to be. */}
       <motion.header
         layoutScroll
+        // Tabbing back into a tucked-away header brings it back, so focus is never off screen
+        onFocus={() => setHidden(false)}
         initial={false}
         animate={{ y: hidden ? '-110%' : '0%' }}
         transition={HEADER_SPRING}
@@ -72,7 +73,7 @@ export const Header = () => {
           <nav aria-label="Main" className="hidden md:block">
             <ul className="flex items-center gap-1">
               {NAV_LINKS.map(link => {
-                const current = isCurrent(link.href);
+                const current = isCurrentSection(link.href, { pathname });
                 return (
                   <li key={link.href}>
                     <Link

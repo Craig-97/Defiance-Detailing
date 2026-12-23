@@ -10,11 +10,12 @@ import '~/styles/index.css';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
 
-/* Saira Expanded: the wide display face, upright for labels and heavy italic for headlines */
+/* Saira Expanded: the wide display face, upright for labels and heavy italic for headlines.
+ * The .ttf copies beside them are for the share image, which can't read WOFF2. */
 const saira = localFont({
   src: [
-    { path: '../assets/fonts/saira-expanded-600.ttf', weight: '600', style: 'normal' },
-    { path: '../assets/fonts/saira-expanded-800-italic.ttf', weight: '800', style: 'italic' }
+    { path: '../assets/fonts/saira-expanded-600.woff2', weight: '600', style: 'normal' },
+    { path: '../assets/fonts/saira-expanded-800-italic.woff2', weight: '800', style: 'italic' }
   ],
   variable: '--font-saira',
   display: 'swap'

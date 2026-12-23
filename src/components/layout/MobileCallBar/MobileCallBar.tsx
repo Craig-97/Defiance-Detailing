@@ -31,6 +31,7 @@ export const MobileCallBar = () => {
       {visible && !onContactPage && (
         <motion.div
           key="call-bar"
+          data-call-bar
           initial={{ y: '110%' }}
           animate={{ y: '0%' }}
           exit={{ y: '110%' }}

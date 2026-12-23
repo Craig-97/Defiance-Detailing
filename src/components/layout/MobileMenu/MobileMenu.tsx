@@ -1,12 +1,13 @@
 'use client';
 
-import { useEffect } from 'react';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'motion/react';
 import { buttonVariants, Icon } from '~/components/ui';
 import { BOOK_LABEL, MENU_SPRING, NAV_LINKS, ROUTES } from '~/constants';
 import { SITE } from '~/content';
+import { useMenuLock } from '~/hooks/useMenuLock';
 import { cn } from '~/lib/cn';
+import { isCurrentSection } from '~/lib/nav';
 
 interface MobileMenuProps {
   open: boolean;
@@ -16,21 +17,10 @@ interface MobileMenuProps {
 
 /*
  * The full-screen menu on phones. Slides down under the header, links rise in one after
- * another, Escape closes it, and the page behind doesn't scroll while it's open.
+ * another, and the page behind is out of reach while it's open.
  */
 export const MobileMenu = ({ open, onClose, pathname }: MobileMenuProps) => {
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose();
-    };
-    document.addEventListener('keydown', onKey);
-    document.documentElement.style.overflow = 'hidden';
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      document.documentElement.style.overflow = '';
-    };
-  }, [open, onClose]);
+  useMenuLock({ open, onClose });
 
   return (
     <AnimatePresence>
@@ -46,7 +36,7 @@ export const MobileMenu = ({ open, onClose, pathname }: MobileMenuProps) => {
           <nav aria-label="Mobile" className="page-container flex min-h-full flex-col pt-6 pb-10">
             <ul className="flex flex-col">
               {NAV_LINKS.map((link, index) => {
-                const current = pathname === link.href || pathname.startsWith(`${link.href}/`);
+                const current = isCurrentSection(link.href, { pathname });
                 return (
                   <motion.li
                     key={link.href}

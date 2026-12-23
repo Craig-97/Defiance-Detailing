@@ -25,7 +25,8 @@ export const PRIVACY: PolicySection[] = [
   {
     heading: 'What we collect',
     paragraphs: [
-      'When you send an enquiry we collect what you enter: your name, email address, and optionally your phone number, postcode, address and message, plus your car and the service you are interested in.',
+      'When you send an enquiry we collect what you enter: your name, email address, and optionally your phone number, postcode, address and message, plus your car, the service you are interested in, where you would like it done and how you found us.',
+      'When you send the form we also check your IP address, held in memory for a few minutes, to stop spam.',
       "We don't use analytics, advertising trackers or cookies that identify you."
     ]
   },

@@ -128,6 +128,7 @@ export const useCompareSlider = ({ initial = 50, hint = false }: Options = {}) =
     handleX,
     beforeLabelOpacity,
     afterLabelOpacity,
+    initialValue: Math.round(initial),
     initialValueText: compareValueText(initial),
     containerProps: {
       onPointerDown,

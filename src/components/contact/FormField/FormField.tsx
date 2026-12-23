@@ -10,8 +10,6 @@ interface FormFieldProps {
   children: ReactNode;
 }
 
-export { INPUT_CLASS, SELECT_CLASS } from './formStyles';
-
 /* A label, its input and the input's error message */
 export const FormField = ({ id, label, optional, error, className, children }: FormFieldProps) => (
   <div className={className}>

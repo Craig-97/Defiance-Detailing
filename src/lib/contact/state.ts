@@ -11,7 +11,7 @@ export const ENQUIRY_FIELDS = [
   'location',
   'source',
   'message',
-  'company'
+  'website'
 ] as const;
 
 export type EnquiryField = (typeof ENQUIRY_FIELDS)[number];

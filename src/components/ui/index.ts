@@ -1,6 +1,7 @@
 export * from './Breadcrumbs';
 export * from './Button';
 export * from './Emblem';
+export * from './FaqLayout';
 export * from './FaqList';
 export * from './Icon';
 export * from './JsonLd';
