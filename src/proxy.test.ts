@@ -6,6 +6,10 @@ const rewriteOf = (path: string) =>
   proxy(new NextRequest(`https://example.com${path}`)).headers.get('x-middleware-rewrite');
 
 describe('proxy', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it('lets every visible service and town page through', () => {
     for (const service of SERVICES.filter(({ status }) => status !== 'hidden')) {
       expect(rewriteOf(`/services/${service.slug}`)).toBeNull();
@@ -16,5 +20,11 @@ describe('proxy', () => {
   it('sends unknown slugs to the 404 page', () => {
     expect(rewriteOf('/services/nope')).toBe('https://example.com/404');
     expect(rewriteOf('/areas/nope')).toBe('https://example.com/404');
+  });
+
+  it('sends a hidden service to the 404 page', () => {
+    const [service] = SERVICES;
+    vi.spyOn(service, 'status', 'get').mockReturnValue('hidden');
+    expect(rewriteOf(`/services/${service.slug}`)).toBe('https://example.com/404');
   });
 });
